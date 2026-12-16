@@ -6,6 +6,7 @@
         signingConfig: 'default',
         targetSdkVersion: '6.0.1(21)',
         compatibleSdkVersion: '5.0.1(13)',
+        compileSdkVersion: '26.0.1',
         runtimeOS: 'HarmonyOS',
         buildOption: {
           strictMode: {
@@ -23,8 +24,7 @@
         name: 'release',
       },
     ],
-    signingConfigs: [
-    ],
+    signingConfigs: [],
   },
   modules: [
     {
