@@ -4,11 +4,13 @@
   <h1 align="center"> <code>react-native-gif-player</code> </h1>
 </p>
 
+[English](./README_en.md) | **简体中文**
+
 本项目基于 [react-native-gif-player](https://github.com/ysfzrn/react-native-gif-player) v1.0.0 开发，版本所属关系如下：
 
 | 三方库名称 | 三方库版本（npm地址） | 发布信息 | 支持RN版本 | Autolink | 编译API版本 | 社区基线版本 | 源码地址 |
 | ---------- | -------------------- | -------- | ---------- | -------- | ----------- | ------------ | -------- |
-| react-native-gif-player | [~ 1.0.0](https://www.npmjs.com/package/react-native-gif-player) | [Github Releases](https://github.com/react-native-oh-library/react-native-gif-player/releases) | 72.*/0.77.*/0.82.*/ 0.84.*   | 是 | API12+ | 1.0.0 | [master](https://github.com/react-native-oh-library/react-native-gif-player) |
+| react-native-gif-player | [~ 1.0.0](https://www.npmjs.com/package/react-native-gif-player) | [Github Releases](https://github.com/react-native-oh-library/react-native-gif-player/releases) | 72.* /0.77.* /0.82.* / 0.84.* / 0.86.*   | 是 | API12+ | 1.0.0 | [master](https://github.com/react-native-oh-library/react-native-gif-player) |
 
 ## 简介
 
@@ -41,7 +43,7 @@ yarn add @react-native-ohos/react-native-gif-player
 
 | | 是否支持autolink | RN框架版本 |
 | - | - | - |
-| ~1.0.0 | 是 | 0.72.* / 0.77.* / 0.82.* / 0.84.* |
+| ~1.0.0 | 是 | 0.72.* / 0.77.* / 0.82.* / 0.84.* / 0.86.* |
 
 使用AutoLink的工程需要根据该文档配置，Autolink框架指导文档：https://gitcode.com/CPF-RN/ohos_react_native/blob/master/docs/zh-cn/Autolinking.md
 
@@ -83,7 +85,7 @@ yarn add @react-native-ohos/react-native-gif-player
 ```json
 "dependencies": {
     "@rnoh/react-native-openharmony": "file:../react_native_openharmony",
-    "@react-native-ohos/react-gif-player": "file:../../node_modules/@react-native-ohos/react-gif-player/harmony/gif_player.har"
+    "@react-native-ohos/react-native-gif-player": "file:../../node_modules/@react-native-ohos/react-native-gif-player/harmony/gif_player.har"
   }
 ```
 
@@ -189,6 +191,7 @@ ohpm install
 2. RNOH：0.77.18；SDK：HarmonyOS 6.0.0 Release SDK；IDE：DevEco Studio 6.0.0.868；ROM：6.0.0.112；
 3. RNOH：0.82.1；SDK：HarmonyOS 6.0.1 Release SDK；IDE：DevEco Studio 6.0.1 Release；ROM：6.0.0.120 SP7；
 4. RNOH：0.84.1；SDK：HarmonyOS 6.0.1 Release SDK；IDE：DevEco Studio 6.0.1 Release；ROM：6.0.0.120 SP7；
+5. RNOH：0.86.1；SDK：HarmonyOS 26.0.0 Release SDK；IDE：DevEco Studio 26.0.0 Release；ROM：7.0.0.100 SP9；
 
 ### 权限要求
 
@@ -250,9 +253,9 @@ const App = () => {
 
 | 名称 | 参数类型 | 默认值 | 必填 | 平台 | OpenHarmony平台支持 | 描述 |
 | --- | --- | --- | --- | --- | --- | --- |
-| source | `{ uri: string; type?: string }` \| `number` | - | 是 | iOS, Android | 支持 | 图片源；网络/远程源传 `{ uri }`，本地资源传 `require('./demo.gif')`（内部经 `resolveAssetSource` 解析） |
-| paused | boolean | `false` | 是 | iOS, Android | 支持 | 是否暂停播放。注意：若未显式传入该 prop，组件默认**自动播放**（与 iOS/Android 端默认行为一致） |
-| loopCount | Int32 | `0` | 否 | iOS, Android | 支持 | 循环次数；`0` 表示无限循环，`>0` 时播放指定轮数后停在末帧 |
+| source | `{ uri: string; type?: string }` \| `number` | - | 是 | iOS, Android | 是 | 图片源；网络/远程源传 `{ uri }`，本地资源传 `require('./demo.gif')`（内部经 `resolveAssetSource` 解析） |
+| paused | boolean | `false` | 是 | iOS, Android | 是 | 是否暂停播放。注意：若未显式传入该 prop，组件默认**自动播放**（与 iOS/Android 端默认行为一致） |
+| loopCount | Int32 | `0` | 否 | iOS, Android | 是 | 循环次数；`0` 表示无限循环，`>0` 时播放指定轮数后停在末帧 |
 
 ### Events
 
@@ -260,19 +263,19 @@ const App = () => {
 
 | 名称 | 参数类型 | 默认值 | 必填 | 平台 | OpenHarmony平台支持 | 描述 |
 | --- | --- | --- | --- | --- | --- | --- |
-| onLoad | `{ duration: Double; frameCount: Int32 }` | - | 否 | iOS, Android | 支持 | 加载完成；duration 为总时长（毫秒），静态图返回 `{ duration: 0, frameCount: 1 }` |
-| onStart | - | - | 否 | iOS, Android | 支持 | 开始播放 |
-| onStop | - | - | 否 | iOS, Android | 支持 | 暂停或停止播放 |
-| onEnd | - | - | 否 | iOS, Android | 支持 | 每轮播放到最后一帧 |
-| onFrame | `{ frameNumber: Int32 }` | - | 否 | iOS, Android | 支持 | 帧变化；帧号从 1 开始 |
-| onError | `{ error: string }` | - | 否 | iOS, Android | 支持 | 加载/播放失败（网络/本地源加载失败自动重试 3 次后触发） |
+| onLoad | `{ duration: Double; frameCount: Int32 }` | - | 否 | iOS, Android | 是 | 加载完成；duration 为总时长（毫秒），静态图返回 `{ duration: 0, frameCount: 1 }` |
+| onStart | - | - | 否 | iOS, Android | 是 | 开始播放 |
+| onStop | - | - | 否 | iOS, Android | 是 | 暂停或停止播放 |
+| onEnd | - | - | 否 | iOS, Android | 是 | 每轮播放到最后一帧 |
+| onFrame | `{ frameNumber: Int32 }` | - | 否 | iOS, Android | 是 | 帧变化；帧号从 1 开始 |
+| onError | `{ error: string }` | - | 否 | iOS, Android | 是 | 加载/播放失败（网络/本地源加载失败自动重试 3 次后触发） |
 
 ### Methods（ref 命令）
 
 | 名称 | 参数类型 | 默认值 | 必填 | 平台 | OpenHarmony平台支持 | 描述 |
 | --- | --- | --- | --- | --- | --- | --- |
-| jumpToFrame | `frameNumber: Int32` | - | 是 | iOS, Android | 支持 | 跳转到指定帧（从 0 开始），保持当前播放状态 |
-| memoryClear | - | - | 否 | iOS, Android | 支持 | 释放全部已解码帧与 ImageSource，回收内存；调用后画面清空，需重新设置 `source` 才能恢复播放 |
+| jumpToFrame | `frameNumber: Int32` | - | 是 | iOS, Android | 是 | 跳转到指定帧（从 0 开始），保持当前播放状态 |
+| memoryClear | - | - | 否 | iOS, Android | 是 | 释放全部已解码帧与 ImageSource，回收内存；调用后画面清空，需重新设置 `source` 才能恢复播放 |
 
 ## 遗留问题
 
@@ -287,8 +290,7 @@ const App = () => {
 /react-native-gif-player                # 项目根目录
 ├── src/                                # JS/TS 源码
 │   ├── index.tsx                       # GifPlayerView 组件（props 处理、require 资源解析）
-│   ├── GifPlayerViewNativeComponent.ts # Codegen 组件规格（Props/Events/Commands）
-│   └── __tests__/                      # 单元测试
+│   └── GifPlayerViewNativeComponent.ts # Codegen 组件规格（Props/Events/Commands）
 ├── harmony/
 │   ├── gif_player.har                  # 鸿蒙静态共享包（供鸿蒙工程集成）
 │   └── gif_player/                     # 鸿蒙库工程源码
@@ -298,10 +300,12 @@ const App = () => {
 │           ├── GifPlayerView.ets       # Fabric 组件 ArkTS 实现（ImageKit 解码 + 帧循环）
 │           └── GifPlayerPackage.ets    # RNOH Package 注册
 ├── example/                            # 示例工程（含 RNOH 0.72 鸿蒙工程）
+├── jest/                               # 单元测试（Jest 配置与用例）
 ├── assets/                             # 文档图片
 ├── package.json                        # npm 包定义
 ├── LICENSE                             # MIT 协议
-└── README.md                           # 中文安装使用方法
+├── README.md                           # 中文安装使用方法
+└── README_en.md                        # 英文安装使用方法
 ````
 
 ## 贡献代码

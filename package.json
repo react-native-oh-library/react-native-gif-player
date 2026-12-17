@@ -11,6 +11,8 @@
     "src",
     "lib",
     "harmony",
+    "CHANGELOG.md",
+    "README_en.md",
     "cpp",
     "*.podspec",
     "!*/build",
