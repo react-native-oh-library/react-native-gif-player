@@ -160,7 +160,7 @@ Open `entry/src/main/cpp/PackageProvider.cpp` and add:
 Open `entry/src/main/ets/RNPackagesFactory.ts` (or `.ets`) and add:
 
 ```diff
-+ import { GifPlayerPackage } from '@react-native-ohos/react-native-gif-player';
++ import GifPlayerPackage from '@react-native-ohos/react-native-gif-player';
 
   export function createRNPackages(ctx: RNPackageContext): RNPackage[] {
     return [
@@ -199,14 +199,25 @@ The content of this document has been verified with the following versions:
 
 The library itself requires no special permissions. When loading remote GIF/WebP sources, your app must declare the `ohos.permission.INTERNET` permission (already declared by the RNOH project template by default).
 
+### Local Resources
+
+Local images must live in the JS project and be imported with `require()` (e.g. `source={require('./src/assets/demo.gif')}`). When the app is bundled, they are output together with the JS bundle under the HarmonyOS project's `entry/src/main/resources/rawfile/assets/` directory, keeping their path relative to the JS project (`rawfile/assets/src/assets/demo.gif` for the example above, same as in the example project); if a local image fails to load, first check that the file exists under that directory.
+
+At runtime the image is loaded according to what `resolveAssetSource` resolves to:
+
+- release builds: resolved by default to `asset://<path relative to the JS project>` (`asset://src/assets/demo.gif` above), and the component reads `assets/<path relative to the JS project>` under rawfile;
+- dev mode: resolved to an http(s) URL served by Metro and downloaded as a network source, so the device must be able to reach the Metro server.
+
+A `source` passed as `{ uri }` is always treated as a network address; referencing a file in rawfile directly with `{ uri: 'rawfile/…' }` or a `file://` path is not supported (the request fails and `onError` fires after 3 retries).
+
 ### Known Limitations
 
 1. Remote GIF/WebP sources are downloaded in full via the `http` module of `@kit.NetworkKit` and then decoded; the download size limit is 50MB — exceeding it fails the load and fires `onError`;
-2. After `memoryClear` releases all decoded frames, the view is cleared and further play/jump calls have no effect; set a new `source` to reload and resume playback.
+2. After `memoryClear` releases all decoded frames, the view is cleared and further play/jump calls have no effect; passing the same `source` again does not trigger a reload, so switch to a different `source` (or remount the component) to reload and resume playback.
 
 ## Usage Example
 
-After installing the package and completing the HarmonyOS-side integration (see "Usage"), use `GifPlayerView` in your business code:
+The following code shows the basic use scenario of the repository:
 
 ```tsx
 import { useRef, useState } from 'react';
@@ -277,7 +288,7 @@ All events carry their data via `event.nativeEvent`:
 | Name | Parameter Type | Default | Required | Platform | OpenHarmony Platform Support | Description |
 | --- | --- | --- | --- | --- | --- | --- |
 | jumpToFrame | `frameNumber: Int32` | - | Yes | iOS, Android | Yes | Jump to the given frame (starting from 0), keeping the current playback state |
-| memoryClear | - | - | No | iOS, Android | Yes | Release all decoded frames and the ImageSource to reclaim memory; the view is cleared afterwards — set a new `source` to resume playback |
+| memoryClear | - | - | No | iOS, Android | Yes | Release all decoded frames and the ImageSource to reclaim memory; the view is cleared afterwards — switch to a different `source` (or remount the component) to reload and resume playback |
 
 ## Known Issues
 
@@ -298,16 +309,23 @@ None
 │   └── gif_player/                     # Harmony library project source code
 │       ├── index.ets                   # Harmony library export entry
 │       ├── oh-package.json5            # Harmony package definition (package name @react-native-ohos/react-native-gif-player)
-│       └── src/main/ets/
-│           ├── GifPlayerView.ets       # Fabric component ArkTS implementation (ImageKit decoding + frame loop)
-│           └── GifPlayerPackage.ets    # RNOH Package registration
-├── example/                            # Example project (includes an RNOH 0.72 Harmony project)
+│       ├── build-profile.json5         # Module build configuration
+│       └── src/main/
+│           ├── module.json5            # Module configuration
+│           ├── cpp/                    # C++ bridge code (CMakeLists.txt, GifPlayerPackage.h, generated/)
+│           ├── ets/
+│           │   ├── GifPlayerView.ets       # Fabric component ArkTS implementation (ImageKit decoding + frame loop)
+│           │   └── GifPlayerPackage.ets    # RNOH Package registration
+│           └── resources/              # Resources (string.json for base / en_US / zh_CN)
+├── example/                            # Example project (includes an RNOH 0.86 Harmony project)
 ├── jest/                               # Unit tests (Jest config and test cases)
 ├── assets/                             # Documentation images
 ├── package.json                        # npm package definition
 ├── LICENSE                             # MIT License
 ├── README.md                           # Installation and usage guide (Chinese)
-└── README_en.md                        # Installation and usage guide (English)
+├── README_en.md                        # Installation and usage guide (English)
+├── CHANGELOG.md                        # Changelog
+└── COMMITTERS.md                       # Committer list
 ````
 
 ## Contributing

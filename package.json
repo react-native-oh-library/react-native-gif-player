@@ -56,7 +56,7 @@
       "etsPackageClassName": "GifPlayerPackage"
     }
   },
-  "homepage": "https://github.com/react-native-oh-library/react-native-gif-player#READEME",
+  "homepage": "https://github.com/react-native-oh-library/react-native-gif-player#readme",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },

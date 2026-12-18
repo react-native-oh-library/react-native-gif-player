@@ -5,7 +5,7 @@
   },
   "author": "",
   "name": "@react-native-ohos/react-native-gif-player",
-  "description": "Please describe the basic information.",
+  "description": "react native view component for GIF files",
   "main": "index.ets",
   "version": "1.0.0",
   "dependencies": {

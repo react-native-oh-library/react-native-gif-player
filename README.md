@@ -159,7 +159,7 @@ target_link_libraries(rnoh_app PUBLIC rnoh)
 打开 `entry/src/main/ets/RNPackagesFactory.ts`（或 `.ets`），添加：
 
 ```diff
-+ import { GifPlayerPackage } from '@react-native-ohos/react-native-gif-player';
++ import GifPlayerPackage from '@react-native-ohos/react-native-gif-player';
 
   export function createRNPackages(ctx: RNPackageContext): RNPackage[] {
     return [
@@ -197,14 +197,25 @@ ohpm install
 
 库本身无特殊权限要求。加载网络 GIF/WebP 源时，需应用已声明 `ohos.permission.INTERNET` 权限（RNOH 工程模板默认已声明）。
 
+### 本地资源
+
+本地图片需放在 JS 工程内并通过 `require()` 引入（如 `source={require('./src/assets/demo.gif')}`）。打包时图片随 JS 包输出到鸿蒙工程的 `entry/src/main/resources/rawfile/assets/` 目录下，并保持工程内相对路径（上例为 `rawfile/assets/src/assets/demo.gif`，与 example 工程一致）；本地图片加载不到时，可先检查该目录下有没有对应文件。
+
+运行时按 `resolveAssetSource` 的解析结果加载：
+
+- release 包：默认解析为 `asset://<工程内相对路径>`（上例为 `asset://src/assets/demo.gif`），组件到 rawfile 下的 `assets/<工程内相对路径>` 读取；
+- dev 模式：解析为 Metro 的 http(s) 地址，按网络源下载，设备需能访问 Metro 服务。
+
+以 `{ uri }` 形式传入的 `source` 一律按网络地址处理，不支持用 `{ uri: 'rawfile/…' }` 或 `file://` 路径直接引用 rawfile 中的文件（请求失败，重试 3 次后触发 `onError`）。
+
 ### 已知限制
 
 1. 网络 GIF/WebP 源通过 `@kit.NetworkKit` 的 `http` 模块整体下载后解码，下载上限为 50MB，超出上限加载失败并触发 `onError`；
-2. `memoryClear` 释放全部已解码帧后画面清空，此时再次播放/跳帧无效，需重新设置 `source` 重新加载后方可恢复播放。
+2. `memoryClear` 释放全部已解码帧后画面清空，此时再次播放/跳帧无效；重新传入相同的 `source` 不会触发加载，需切换为其他 `source`（或重新挂载组件）重新加载后方可恢复播放。
 
 ## 使用示例
 
-安装并完成鸿蒙侧集成（见「使用说明」）后，在业务代码中使用 `GifPlayerView`：
+下面的代码展示了这个库的基本使用场景：
 
 ```tsx
 import { useRef, useState } from 'react';
@@ -275,7 +286,7 @@ const App = () => {
 | 名称 | 参数类型 | 默认值 | 必填 | 平台 | OpenHarmony平台支持 | 描述 |
 | --- | --- | --- | --- | --- | --- | --- |
 | jumpToFrame | `frameNumber: Int32` | - | 是 | iOS, Android | 是 | 跳转到指定帧（从 0 开始），保持当前播放状态 |
-| memoryClear | - | - | 否 | iOS, Android | 是 | 释放全部已解码帧与 ImageSource，回收内存；调用后画面清空，需重新设置 `source` 才能恢复播放 |
+| memoryClear | - | - | 否 | iOS, Android | 是 | 释放全部已解码帧与 ImageSource，回收内存；调用后画面清空，需切换为其他 `source`（或重新挂载组件）重新加载后才能恢复播放 |
 
 ## 遗留问题
 
@@ -296,16 +307,23 @@ const App = () => {
 │   └── gif_player/                     # 鸿蒙库工程源码
 │       ├── index.ets                   # 鸿蒙库导出入口
 │       ├── oh-package.json5            # 鸿蒙包定义（包名 @react-native-ohos/react-native-gif-player）
-│       └── src/main/ets/
-│           ├── GifPlayerView.ets       # Fabric 组件 ArkTS 实现（ImageKit 解码 + 帧循环）
-│           └── GifPlayerPackage.ets    # RNOH Package 注册
-├── example/                            # 示例工程（含 RNOH 0.72 鸿蒙工程）
+│       ├── build-profile.json5         # 模块构建配置
+│       └── src/main/
+│           ├── module.json5            # 模块配置
+│           ├── cpp/                    # C++ 桥接代码（CMakeLists.txt、GifPlayerPackage.h、generated/）
+│           ├── ets/
+│           │   ├── GifPlayerView.ets       # Fabric 组件 ArkTS 实现（ImageKit 解码 + 帧循环）
+│           │   └── GifPlayerPackage.ets    # RNOH Package 注册
+│           └── resources/              # 资源文件（base / en_US / zh_CN 的 string.json）
+├── example/                            # 示例工程（含 RNOH 0.86 鸿蒙工程）
 ├── jest/                               # 单元测试（Jest 配置与用例）
 ├── assets/                             # 文档图片
 ├── package.json                        # npm 包定义
 ├── LICENSE                             # MIT 协议
 ├── README.md                           # 中文安装使用方法
-└── README_en.md                        # 英文安装使用方法
+├── README_en.md                        # 英文安装使用方法
+├── CHANGELOG.md                        # 版本更新记录
+└── COMMITTERS.md                       # 提交者名单
 ````
 
 ## 贡献代码
